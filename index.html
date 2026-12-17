@@ -2145,7 +2145,26 @@ function populateYearSelect(selId) {
 }
 
 // ========== NAVIGATION ==========
+// 한 사업자에서만 쓰는 탭. 여기 없는 탭은 공통, 여기 없는 사업자는 모든 탭을 보여준다.
+const BIZ_ONLY_TABS = {
+  biz1: ['proxy'],                    // WMEG
+  biz2: ['bep', 'roi', 'menucost']    // WPC
+};
+
+function isTabVisible(page, bizId) {
+  if (!BIZ_ONLY_TABS[bizId]) return true;
+  return !Object.keys(BIZ_ONLY_TABS).some(id => id !== bizId && BIZ_ONLY_TABS[id].includes(page));
+}
+
+function applyBizTabs() {
+  document.querySelectorAll('.sidebar nav a[data-page]').forEach(a => {
+    a.style.display = isTabVisible(a.dataset.page, currentBizId()) ? '' : 'none';
+  });
+}
+
 function showPage(page) {
+  applyBizTabs();
+  if (!isTabVisible(page, currentBizId())) page = 'dashboard';
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
@@ -2267,6 +2286,7 @@ function populateBizSelect() {
     DATA.currentBiz = bizList[0].id;
     sel.value = DATA.currentBiz;
   }
+  applyBizTabs();
 }
 
 // ========== BEP ==========
